@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Os 5 Sentidos — Atividade Interativa</title>
+  <style>
+    :root {
+      --bg: #f4f7f9;
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-light: #ccfbf1;
+      --accent: #0284c7;
+      --accent-light: #e0f2fe;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --disabled-bg: #f1f5f9;
+      --disabled-text: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 1rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* Header & Level Navigation */
+    header {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.65rem;
+      color: var(--primary);
+      margin-bottom: 0.25rem;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .level-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .level-btn {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 0.65rem 0.5rem;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .level-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .level-btn.completed {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .level-btn.active.completed {
+      background: var(--success);
+      color: white;
+    }
+
+    /* Main Stage Card */
+    .stage-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      position: relative;
+    }
+
+    .instruction-banner {
+      background: var(--accent-light);
+      border-left: 5px solid var(--accent);
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #0c4a6e;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .step-badge {
+      background: var(--accent);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    /* Reference Visual Card (Level 1) */
+    .model-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      background: #f8fafc;
+      border: 2px dashed var(--primary);
+      border-radius: 16px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .model-item {
+      text-align: center;
+      background: white;
+      padding: 0.85rem 1.25rem;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      min-width: 130px;
+    }
+
+    .model-emoji {
+      font-size: 2.6rem;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .model-label {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+
+    .arrow-sep {
+      font-size: 1.8rem;
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    /* Interactive Option Buttons */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .choice-card {
+      background: white;
+      border: 3px solid var(--primary);
+      border-radius: 14px;
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .choice-card:hover:not(:disabled) {
+      transform: translateY(-3px);
+      background: var(--primary-light);
+      box-shadow: 0 6px 14px rgba(15, 118, 110, 0.15);
+    }
+
+    /* Errorless Locked State (Cannot be clicked) */
+    .choice-card.locked-errorless {
+      background: var(--disabled-bg);
+      border-color: #e2e8f0;
+      color: var(--disabled-text);
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    .choice-card.selected-active {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.25);
+    }
+
+    .choice-card.matched-done {
+      background: var(--success-bg) !important;
+      border-color: var(--success) !important;
+      color: #14532d !important;
+      cursor: default;
+      opacity: 1 !important;
+    }
+
+    /* Columns for Level 2 & 4 (Trio Matching) */
+    .trio-columns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .col-header {
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.65rem;
+      letter-spacing: 0.04em;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    /* Sentence Completion (Level 3) */
+    .sentence-card {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .sentence-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 110px;
+      padding: 0.1rem 0.6rem;
+      border-bottom: 3px solid var(--primary);
+      color: var(--primary);
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .sentence-card.solved {
+      background: var(--success-bg);
+      border-color: var(--success);
+    }
+
+    .sentence-card.solved .blank-slot {
+      border-bottom-color: var(--success);
+      color: #14532d;
+    }
+
+    /* Gentle Shake for Level 3/4 non-punitive feedback */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .shake {
+      animation: gentleShake 0.3s ease;
+      border-color: #f59e0b !important;
+      background-color: #fef3c7 !important;
+    }
+
+    /* Celebration Animations */
+    @keyframes popSuccess {
+      0% { transform: scale(0.95); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .pop-anim {
+      animation: popSuccess 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .reward-toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      background: white;
+      border: 4px solid var(--success);
+      border-radius: 24px;
+      padding: 1.5rem 2.2rem;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .reward-toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .reward-toast .big-star {
+      font-size: 3.5rem;
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+
+    .reward-toast h3 {
+      font-size: 1.4rem;
+      color: var(--success);
+    }
+
+    .next-level-box {
+      margin-top: 1.5rem;
+      text-align: center;
+      padding: 1.25rem;
+      background: var(--success-bg);
+      border: 2px solid var(--success);
+      border-radius: 14px;
+      display: none;
+    }
+
+    .next-level-box.show {
+      display: block;
+      animation: popSuccess 0.4s ease;
+    }
+
+    .btn-next {
+      background: var(--success);
+      color: white;
+      border: none;
+      padding: 0.8rem 1.6rem;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 0.65rem;
+    }
+
+    .btn-next:hover {
+      background: #15803d;
+    }
+
+    canvas#confettiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 998;
+    }
+
+    @media (max-width: 650px) {
+      .level-nav { grid-template-columns: repeat(2, 1fr); }
+      .trio-columns { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <div id="rewardToast" class="reward-toast">
+    <span class="big-star">⭐</span>
+    <h3 id="rewardText">Muito bem!</h3>
+  </div>
+
+  <header>
+    <h1>Os 5 Sentidos</h1>
+    <p>Conectando Sentido &bull; Órgão &bull; Ação (Verbo)</p>
+    <div class="level-nav">
+      <button class="level-btn active" id="nav1" onclick="loadLevel(1)">Nível 1: Guiado</button>
+      <button class="level-btn" id="nav2" onclick="loadLevel(2)">Nível 2: Trio Guiado</button>
+      <button class="level-btn" id="nav3" onclick="loadLevel(3)">Nível 3: Frases</button>
+      <button class="level-btn" id="nav4" onclick="loadLevel(4)">Nível 4: Desafio</button>
+    </div>
+  </header>
+
+  <main id="stageContainer" class="stage-card"></main>
+
+  <script>
+    // Base Pedagogical Data
+    const SENSES = [
+      { id: "visao", sense: "Visão", senseEmoji: "✨", organ: "Olhos", organEmoji: "👀", verb: "Ver", verbEmoji: "🔭", sentence: "Eu uso os meus olhos para ______ o arco-íris.", answer: "ver", distractor: "cheirar" },
+      { id: "audicao", sense: "Audição", senseEmoji: "🎶", organ: "Ouvidos", organEmoji: "👂", verb: "Ouvir", verbEmoji: "🎧", sentence: "Eu uso os meus ouvidos para ______ música.", answer: "ouvir", distractor: "tocar" },
+      { id: "olfato", sense: "Olfato", senseEmoji: "🌸", organ: "Nariz", organEmoji: "👃", verb: "Cheirar", verbEmoji: "🌺", sentence: "Eu uso o meu nariz para ______ a flor.", answer: "cheirar", distractor: "comer" },
+      { id: "paladar", sense: "Paladar", senseEmoji: "🍓", organ: "Boca / Língua", organEmoji: "👅", verb: "Sentir o gosto", verbEmoji: "🍦", sentence: "Eu uso a minha língua para ______ do sorvete.", answer: "sentir o gosto", distractor: "ouvir" },
+      { id: "tato", sense: "Tato", senseEmoji: "🧸", organ: "Mãos / Pele", organEmoji: "✋", verb: "Tocar / Sentir", verbEmoji: "🖐️", sentence: "Eu uso as minhas mãos para ______ o ursinho macio.", answer: "tocar", distractor: "ver" }
+    ];
+
+    let currentLevel = 1;
+    let l1Index = 0;
+
+    // Audio Synthesizer (Gentle, pleasant chimes using Web Audio API - zero external files)
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playChime() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const notes = [523.25, 659.25, 783.99]; // C5, E5, G5 major triad
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+        gain.gain.setValueAtTime(0.12, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.35);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.35);
+      });
+    }
+
+    // Simple Confetti Burst
+    function triggerConfetti() {
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const pieces = [];
+      const colors = ["#0f766e", "#0284c7", "#16a34a", "#eab308", "#ec4899"];
+
+      for (let i = 0; i < 65; i++) {
+        pieces.push({
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.7) * 14,
+          size: Math.random() * 8 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1
+        });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = false;
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35; // gravity
+          p.alpha -= 0.018;
+          if (p.alpha > 0) {
+            active = true;
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size);
+          }
+        });
+        if (active) requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animate();
+    }
+
+    function showReward(msg, withConfetti = false) {
+      playChime();
+      if (withConfetti) triggerConfetti();
+      const toast = document.getElementById("rewardToast");
+      document.getElementById("rewardText").textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1100);
+    }
+
+    function loadLevel(lvl) {
+      currentLevel = lvl;
+      document.querySelectorAll(".level-btn").forEach((b, idx) => {
+        b.classList.toggle("active", idx + 1 === lvl);
+      });
+      if (lvl === 1) renderLevel1();
+      if (lvl === 2) renderLevel2();
+      if (lvl === 3) renderLevel3();
+      if (lvl === 4) renderLevel4();
+    }
+
+    /* =========================================================================
+       NÍVEL 1: ENSINO SEM ERRO (APENAS A OPÇÃO CORRETA ESTÁ HABILITADA)
+       ========================================================================= */
+    function renderLevel1() {
+      const item = SENSES[l1Index];
+      const stage = document.getElementById("stageContainer");
+
+      // Step A: Connect Sense -> Organ, then Organ -> Verb
+      stage.innerHTML = `
+        <div class="instruction-banner">
+          <span>Passo 1: Observe o sentido e clique no <strong>órgão</strong> correspondente.</span>
+          <span class="step-badge">${l1Index + 1} de ${SENSES.length}</span>
+        </div>
+
+        <div class="model-box">
+          <div class="model-item">
+            <span class="model-emoji">${item.senseEmoji}</span>
+            <span class="model-label">${item.sense}</span>
+          </div>
+          <span class="arrow-sep">&rarr;</span>
+          <div class="model-item" id="l1OrganSlot" style="border-style: dashed; opacity: 0.6;">
+            <span class="model-emoji">❓</span>
+            <span class="model-label">Órgão</span>
+          </div>
+          <span class="arrow-sep">&rarr;</span>
+          <div class="model-item" id="l1VerbSlot" style="border-style: dashed; opacity: 0.6;">
+            <span class="model-emoji">❓</span>
+            <span class="model-label">Ação</span>
+          </div>
+        </div>
+
+        <div id="l1OptionsArea">
+          <div class="options-grid">
+            ${SENSES.map(s => {
+              const isTarget = s.id === item.id;
+              return `
+                <button class="choice-card ${isTarget ? '' : 'locked-errorless'}" 
+                        ${isTarget ? `onclick="handleL1Organ('${s.id}')"` : 'disabled'}>
+                  <span style="font-size:2rem;">${s.organEmoji}</span>
+                  <span>${s.organ}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleL1Organ(id) {
+      const item = SENSES[l1Index];
+      playChime();
+      const organSlot = document.getElementById("l1OrganSlot");
+      organSlot.style.borderStyle = "solid";
+      organSlot.style.borderColor = "var(--success)";
+      organSlot.style.background = "var(--success-bg)";
+      organSlot.style.opacity = "1";
+      organSlot.classList.add("pop-anim");
+      organSlot.innerHTML = `<span class="model-emoji">${item.organEmoji}</span><span class="model-label">${item.organ}</span>`;
+
+      document.querySelector(".instruction-banner span").innerHTML = `Passo 2: Agora clique na <strong>ação (verbo)</strong> que fazemos com ${item.organ.toLowerCase()}.`;
+
+      const area = document.getElementById("l1OptionsArea");
+      area.innerHTML = `
+        <div class="options-grid">
+          ${SENSES.map(s => {
+            const isTarget = s.id === item.id;
+            return `
+              <button class="choice-card ${isTarget ? '' : 'locked-errorless'}" 
+                      ${isTarget ? `onclick="handleL1Verb()"` : 'disabled'}>
+                <span style="font-size:2rem;">${s.verbEmoji}</span>
+                <span>${s.verb}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function handleL1Verb() {
+      const item = SENSES[l1Index];
+      const verbSlot = document.getElementById("l1VerbSlot");
+      verbSlot.style.borderStyle = "solid";
+      verbSlot.style.borderColor = "var(--success)";
+      verbSlot.style.background = "var(--success-bg)";
+      verbSlot.style.opacity = "1";
+      verbSlot.classList.add("pop-anim");
+      verbSlot.innerHTML = `<span class="model-emoji">${item.verbEmoji}</span><span class="model-label">${item.verb}</span>`;
+
+      showReward(`${item.sense} • ${item.organ} • ${item.verb}!`, true);
+
+      setTimeout(() => {
+        if (l1Index < SENSES.length - 1) {
+          l1Index++;
+          renderLevel1();
+        } else {
+          document.getElementById("nav1").classList.add("completed");
+          l1Index = 0;
+          document.getElementById("l1OptionsArea").innerHTML = `
+            <div class="next-level-box show">
+              <h3>🎉 Parabéns! Você completou o Nível 1!</h3>
+              <p>Todos os 5 sentidos foram conectados sem erro.</p>
+              <button class="btn-next" onclick="loadLevel(2)">Ir para o Nível 2 &rarr;</button>
+            </div>
+          `;
+        }
+      }, 1200);
+    }
+
+    /* =========================================================================
+       NÍVEL 2: CONECTAR TRIO GUIADO (SEM ERRO)
+       ========================================================================= */
+    let l2SelectedSense = null;
+    let l2OrganDone = false;
+    let l2MatchedCount = 0;
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function renderLevel2() {
+      l2SelectedSense = null;
+      l2OrganDone = false;
+      l2MatchedCount = 0;
+
+      const stage = document.getElementById("stageContainer");
+      const shuffledOrgans = shuffle(SENSES);
+      const shuffledVerbs = shuffle(SENSES);
+
+      stage.innerHTML = `
+        <div class="instruction-banner">
+          <span id="l2Prompt">Clique em um <strong>Sentido</strong> na primeira coluna para começar.</span>
+          <span class="step-badge" id="l2Badge">0 de 5</span>
+        </div>
+
+        <div class="trio-columns">
+          <div>
+            <div class="col-header">1. Sentido</div>
+            <div class="col-stack">
+              ${SENSES.map(s => `
+                <button class="choice-card" id="l2_sense_${s.id}" onclick="selectL2Sense('${s.id}')">
+                  <span>${s.senseEmoji} ${s.sense}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div>
+            <div class="col-header">2. Órgão</div>
+            <div class="col-stack">
+              ${shuffledOrgans.map(s => `
+                <button class="choice-card locked-errorless l2-organ-btn" id="l2_organ_${s.id}" disabled onclick="selectL2Organ('${s.id}')">
+                  <span>${s.organEmoji} ${s.organ}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div>
+            <div class="col-header">3. Ação (Verbo)</div>
+            <div class="col-stack">
+              ${shuffledVerbs.map(s => `
+                <button class="choice-card locked-errorless l2-verb-btn" id="l2_verb_${s.id}" disabled onclick="selectL2Verb('${s.id}')">
+                  <span>${s.verbEmoji} ${s.verb}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+        <div id="l2FinishBox"></div>
+      `;
+    }
+
+    function selectL2Sense(id) {
+      if (document.getElementById(`l2_sense_${id}`).classList.contains("matched-done")) return;
+      l2SelectedSense = id;
+      l2OrganDone = false;
+
+      document.querySelectorAll("[id^='l2_sense_']").forEach(b => b.classList.remove("selected-active"));
+      document.getElementById(`l2_sense_${id}`).classList.add("selected-active");
+
+      const item = SENSES.find(s => s.id === id);
+      document.getElementById("l2Prompt").innerHTML = `Agora clique no <strong>Órgão</strong> do sentido <strong>${item.sense}</strong>.`;
+
+      // Lock all organs except the matching one (Errorless!)
+      document.querySelectorAll(".l2-organ-btn").forEach(btn => {
+        if (btn.classList.contains("matched-done")) return;
+        if (btn.id === `l2_organ_${id}`) {
+          btn.disabled = false;
+          btn.classList.remove("locked-errorless");
+        } else {
+          btn.disabled = true;
+          btn.classList.add("locked-errorless");
+        }
+      });
+
+      // Keep verbs locked until organ is clicked
+      document.querySelectorAll(".l2-verb-btn").forEach(btn => {
+        if (!btn.classList.contains("matched-done")) {
+          btn.disabled = true;
+          btn.classList.add("locked-errorless");
+        }
+      });
+    }
+
+    function selectL2Organ(id) {
+      if (id !== l2SelectedSense) return;
+      l2OrganDone = true;
+      playChime();
+
+      const organBtn = document.getElementById(`l2_organ_${id}`);
+      organBtn.classList.add("selected-active", "pop-anim");
+      organBtn.disabled = true;
+
+      const item = SENSES.find(s => s.id === id);
+      document.getElementById("l2Prompt").innerHTML = `Excelente! Agora clique na <strong>Ação</strong> correspondente.`;
+
+      // Unlock ONLY the matching verb
+      document.querySelectorAll(".l2-verb-btn").forEach(btn => {
+        if (btn.classList.contains("matched-done")) return;
+        if (btn.id === `l2_verb_${id}`) {
+          btn.disabled = false;
+          btn.classList.remove("locked-errorless");
+        } else {
+          btn.disabled = true;
+          btn.classList.add("locked-errorless");
+        }
+      });
+    }
+
+    function selectL2Verb(id) {
+      if (id !== l2SelectedSense || !l2OrganDone) return;
+
+      ["sense", "organ", "verb"].forEach(type => {
+        const el = document.getElementById(`l2_${type}_${id}`);
+        el.classList.remove("selected-active");
+        el.classList.add("matched-done", "pop-anim");
+        el.disabled = true;
+      });
+
+      l2MatchedCount++;
+      document.getElementById("l2Badge").textContent = `${l2MatchedCount} de 5`;
+      const item = SENSES.find(s => s.id === id);
+      showReward(`Trio completo: ${item.sense}!`, true);
+
+      if (l2MatchedCount === 5) {
+        document.getElementById("nav2").classList.add("completed");
+        document.getElementById("l2Prompt").textContent = "Todos os trios conectados!";
+        document.getElementById("l2FinishBox").innerHTML = `
+          <div class="next-level-box show">
+            <h3>🌟 Muito bem! Você domina os trios!</h3>
+            <p>Vamos praticar dentro de frases agora?</p>
+            <button class="btn-next" onclick="loadLevel(3)">Ir para o Nível 3 &rarr;</button>
+          </div>
+        `;
+      } else {
+        document.getElementById("l2Prompt").innerHTML = `Escolha o próximo <strong>Sentido</strong> na primeira coluna.`;
+      }
+    }
+
+    /* =========================================================================
+       NÍVEL 3: COMPLETAR FRASES (2 OPÇÕES CLARAS)
+       ========================================================================= */
+    let l3Solved = 0;
+
+    function renderLevel3() {
+      l3Solved = 0;
+      const stage = document.getElementById("stageContainer");
+
+      stage.innerHTML = `
+        <div class="instruction-banner">
+          <span>Clique na palavra que completa corretamente cada frase.</span>
+          <span class="step-badge" id="l3Badge">0 de 5</span>
+        </div>
+        <div>
+          ${SENSES.map((s, idx) => {
+            const opts = shuffle([s.answer, s.distractor]);
+            const formattedSentence = s.sentence.replace("______", `<span class="blank-slot" id="l3_blank_${idx}">?</span>`);
+            return `
+              <div class="sentence-card" id="l3_card_${idx}">
+                <div class="sentence-text">${s.organEmoji} ${formattedSentence}</div>
+                <div class="options-grid" style="max-width: 420px;">
+                  ${opts.map(o => `
+                    <button class="choice-card" style="padding: 0.65rem;" onclick="checkL3(${idx}, '${o}', this)">
+                      ${o}
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+        <div id="l3FinishBox"></div>
+      `;
+    }
+
+    function checkL3(idx, chosen, btnEl) {
+      const item = SENSES[idx];
+      const card = document.getElementById(`l3_card_${idx}`);
+      if (card.classList.contains("solved")) return;
+
+      if (chosen === item.answer) {
+        card.classList.add("solved", "pop-anim");
+        document.getElementById(`l3_blank_${idx}`).textContent = item.answer;
+        card.querySelectorAll("button").forEach(b => b.disabled = true);
+        btnEl.classList.add("matched-done");
+        l3Solved++;
+        document.getElementById("l3Badge").textContent = `${l3Solved} de 5`;
+        showReward("Frase completa!", l3Solved === 5);
+
+        if (l3Solved === 5) {
+          document.getElementById("nav3").classList.add("completed");
+          document.getElementById("l3FinishBox").innerHTML = `
+            <div class="next-level-box show">
+              <h3>🚀 Excelente! Todas as frases estão certas!</h3>
+              <p>Pronto para o desafio final sem bloqueios?</p>
+              <button class="btn-next" onclick="loadLevel(4)">Ir para o Nível 4 &rarr;</button>
+            </div>
+          `;
+        }
+      } else {
+        // Gentle non-punitive feedback
+        btnEl.classList.add("shake");
+        setTimeout(() => btnEl.classList.remove("shake"), 400);
+      }
+    }
+
+    /* =========================================================================
+       NÍVEL 4: DESAFIO FINAL AUTÔNOMO (TODAS AS OPÇÕES ABERTAS)
+       ========================================================================= */
+    let l4Sense = null;
+    let l4Organ = null;
+    let l4Solved = 0;
+
+    function renderLevel4() {
+      l4Sense = null;
+      l4Organ = null;
+      l4Solved = 0;
+
+      const stage = document.getElementById("stageContainer");
+      const shuffledOrgans = shuffle(SENSES);
+      const shuffledVerbs = shuffle(SENSES);
+
+      stage.innerHTML = `
+        <div class="instruction-banner">
+          <span id="l4Prompt">Desafio Final: Conecte <strong>Sentido + Órgão + Ação</strong> por conta própria!</span>
+          <span class="step-badge" id="l4Badge">0 de 5</span>
+        </div>
+
+        <div class="trio-columns">
+          <div>
+            <div class="col-header">1. Sentido</div>
+            <div class="col-stack">
+              ${SENSES.map(s => `
+                <button class="choice-card" id="l4_sense_${s.id}" onclick="pickL4('sense', '${s.id}', this)">
+                  <span>${s.senseEmoji} ${s.sense}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div>
+            <div class="col-header">2. Órgão</div>
+            <div class="col-stack">
+              ${shuffledOrgans.map(s => `
+                <button class="choice-card" id="l4_organ_${s.id}" onclick="pickL4('organ', '${s.id}', this)">
+                  <span>${s.organEmoji} ${s.organ}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div>
+            <div class="col-header">3. Ação (Verbo)</div>
+            <div class="col-stack">
+              ${shuffledVerbs.map(s => `
+                <button class="choice-card" id="l4_verb_${s.id}" onclick="pickL4('verb', '${s.id}', this)">
+                  <span>${s.verbEmoji} ${s.verb}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+        <div id="l4FinishBox"></div>
+      `;
+    }
+
+    function pickL4(col, id, btnEl) {
+      if (btnEl.classList.contains("matched-done")) return;
+
+      if (col === "sense") {
+        document.querySelectorAll("[id^='l4_sense_']").forEach(b => b.classList.remove("selected-active"));
+        btnEl.classList.add("selected-active");
+        l4Sense = id;
+      }
+
+      if (col === "organ") {
+        if (!l4Sense) {
+          btnEl.classList.add("shake");
+          setTimeout(() => btnEl.classList.remove("shake"), 350);
+          return;
+        }
+        if (id === l4Sense) {
+          document.querySelectorAll("[id^='l4_organ_']").forEach(b => b.classList.remove("selected-active"));
+          btnEl.classList.add("selected-active");
+          l4Organ = id;
+          playChime();
+        } else {
+          btnEl.classList.add("shake");
+          setTimeout(() => btnEl.classList.remove("shake"), 350);
+        }
+      }
+
+      if (col === "verb") {
+        if (!l4Sense || !l4Organ) {
+          btnEl.classList.add("shake");
+          setTimeout(() => btnEl.classList.remove("shake"), 350);
+          return;
+        }
+        if (id === l4Sense && id === l4Organ) {
+          ["sense", "organ", "verb"].forEach(type => {
+            const el = document.getElementById(`l4_${type}_${id}`);
+            el.classList.remove("selected-active");
+            el.classList.add("matched-done", "pop-anim");
+            el.disabled = true;
+          });
+          l4Sense = null;
+          l4Organ = null;
+          l4Solved++;
+          document.getElementById("l4Badge").textContent = `${l4Solved} de 5`;
+          showReward("Trio perfeito!", true);
+
+          if (l4Solved === 5) {
+            document.getElementById("nav4").classList.add("completed");
+            document.getElementById("l4FinishBox").innerHTML = `
+              <div class="next-level-box show">
+                <h3>🏆 Missão Cumprida!</h3>
+                <p>Você conectou todos os 5 sentidos, órgãos e ações!</p>
+                <button class="btn-next" onclick="loadLevel(1)">Jogar Novamente</button>
+              </div>
+            `;
+          }
+        } else {
+          btnEl.classList.add("shake");
+          setTimeout(() => btnEl.classList.remove("shake"), 350);
+        }
+      }
+    }
+
+    // Start at Level 1
+    document.addEventListener("DOMContentLoaded", () => loadLevel(1));
+  </script>
+</body>
+</html>
